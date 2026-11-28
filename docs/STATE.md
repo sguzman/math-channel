@@ -65,3 +65,8 @@ User approved this separate joke episode, not the hairy ball concept. Square 108
 ## Black Axiom identity — 2026-11-27
 
 Owner approved name Black Axiom and the digital-first revision of concept II, explicitly highlighting black and red. Brand standard v1.0, tokens and editable geometric mark variants plus title composition are in branding/. This is the durable source of truth for new visual work. Exact construction, typography defaults and production rules are assistant implementation decisions based on the approved concept; no claim of installed fonts, rendered ident, finalized banner exports, trademark clearance or account creation. Existing episodes remain untouched. User requested the spec and repository persistence; no further brand implementation or publishing approved at this checkpoint.
+
+
+## Black Axiom launch assets — 2026-11-28
+
+User approved profile picture, banner and intro keyframe; corrected avatar and banner exports inspected for dimensions and safe crop. Exact raster originals and exports backed up in persistent Library, not in Git; see [launch handoff](../branding/LAUNCH-HANDOFF.md) for paths, limits and next actions. Source for short animated ident and dedicated workflow committed, build/render pending. YouTube identity review pending as last observed; no publishing or account credentials stored. Resume from launch handoff.
