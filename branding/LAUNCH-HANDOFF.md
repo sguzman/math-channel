@@ -10,3 +10,7 @@ Active identity approved 2026-12-02; read [brand standard](README.md) and [token
 - After successful CI, inspect actual avatar at small sizes, banner safe crop, title and ident frames, deliver artifacts and record evidence. No new episode work until the user describes the idea. Previous Google channel creation status is unverified; do not publish or change accounts without permission.
 
 Resume from this document and docs/STATE.md; do not resurrect the archived identity.
+
+## CI correction — 2026-12-02
+
+[Initial run](https://github.com/sguzman/math-channel/actions/runs/46935284877) failed before graphics export: Fontconfig returned `EB Garamond,EB Garamond 08`, a valid comma-separated family alias list. Both font checks now test exact family membership, not whole-string equality; no fallback accepted. Corrected CI pending. No rendered assets or intro QA claimed.

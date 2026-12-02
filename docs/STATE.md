@@ -76,3 +76,7 @@ Owner approved name Black Axiom and the digital-first revision of concept II, ex
 ## Black Axiom launch assets — 2026-11-28
 
 User approved profile picture, banner and intro keyframe; corrected avatar and banner exports inspected for dimensions and safe crop. Exact raster originals and exports backed up in persistent Library, not in Git; see [launch handoff](../branding/LAUNCH-HANDOFF.md) for paths, limits and next actions. Source for short animated ident and dedicated workflow committed, build/render pending. YouTube identity review pending as last observed; no publishing or account credentials stored. Resume from launch handoff.
+
+## Proof & Form initial CI correction — 2026-12-02
+
+Initial branding run 46935284877 failed on the strict Fontconfig family equality check, not a missing font. Updated export.sh and ident/render.sh to accept exact requested family membership in a comma-separated alias list. Retry via push-triggered CI; render and human QA remain pending.

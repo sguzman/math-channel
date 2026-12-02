@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 mkdir -p out/branding
 for font in 'EB Garamond' Inter; do
   family="$(fc-match -f '%{family}' "$font")"
-  [[ "$family" == "$font" ]] || { echo "Missing required font: $font ($family)" >&2; exit 1; }
+  [[ ",$family," == *",$font,"* ]] || { echo "Missing required font: $font ($family)" >&2; exit 1; }
 done
 for source in branding/assets/*.svg; do
   name="$(basename "$source" .svg)"
