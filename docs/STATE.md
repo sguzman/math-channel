@@ -1,3 +1,9 @@
+# Current identity checkpoint — 2026-12-02
+
+**Proof & Form is the active identity.** The user approved the complete rebrand plan: name, descriptor, mature editorial principles, charcoal/ivory/bronze/slate palette, EB Garamond/Inter type, wordmark and P&F avatar, new banner and intro. Previous Black Axiom direction superseded; historical notes below are not instructions. See [launch handoff](../branding/LAUNCH-HANDOFF.md) for actual current scope. New SVGs, export pipeline and ident source authored; build, exports and visual QA pending. No new episode scope until user supplies idea. No account actions or publication.
+
+---
+
 # Project state
 
 ## Decisions

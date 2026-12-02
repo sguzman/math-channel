@@ -1,3 +1,3 @@
-# Channel ident
+# Proof & Form ident
 
-First motion proof of the approved Black Axiom geometry: grid and axes, triangle, traced incircle, red point, wordmark, tagline, fade. Native 2560×1440 / 60 fps; silent. Typography provisional until visual and font checks. Render via the dedicated workflow or `nix develop --no-update-lock-file -c cargo run --locked --release --bin black-axiom-ident -- render --out out/black-axiom-ident.mp4`. No rendered result or human approval yet.
+Native 1440p60, about 2.85 seconds. Parametric Lissajous traces resolve into a typographic lockup, with bronze ampersand and final descriptor. Silent. Use `nix develop --no-update-lock-file -c bash branding/ident/render.sh render --out out/proof-form-ident.mp4`. CI and visual review pending.

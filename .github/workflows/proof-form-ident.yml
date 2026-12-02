@@ -1,0 +1,69 @@
+name: Proof & Form branding
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/bin/proof-form-ident.rs'
+      - 'branding/**'
+      - '.github/workflows/proof-form-ident.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'flake.nix'
+      - 'flake.lock'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-oxframe-0.24.3-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'flake.nix', 'flake.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-oxframe-0.24.3-
+      - name: Export and verify brand assets
+        run: nix develop --no-update-lock-file -c bash branding/export.sh
+      - name: Upload brand assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-form-graphics
+          path: out/branding/
+          if-no-files-found: error
+      - name: Build locked ident
+        run: nix develop --no-update-lock-file -c cargo build --locked --release --bin proof-form-ident
+      - name: Render and verify playable MP4
+        run: |
+          mkdir -p out
+          nix develop --no-update-lock-file -c bash branding/ident/render.sh render --out out/proof-form-ident.mp4
+          nix develop --no-update-lock-file -c ffprobe -v error -show_format -show_streams out/proof-form-ident.mp4 > out/proof-form-ident-probe.txt
+          nix develop --no-update-lock-file -c ffmpeg -v error -xerror -i out/proof-form-ident.mp4 -f null -
+          nix develop --no-update-lock-file -c ffmpeg -v error -y -i out/proof-form-ident.mp4 -vf 'fps=4,scale=320:-2,tile=4x3:padding=4:margin=4' -frames:v 1 out/proof-form-ident-storyboard.png
+      - name: Upload playable episode
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-form-ident-video
+          path: |
+            out/proof-form-ident.mp4
+            out/proof-form-ident-probe.txt
+            out/proof-form-ident-storyboard.png
+          if-no-files-found: error
+      - name: Check layout and motion
+        run: nix develop --no-update-lock-file -c bash branding/ident/render.sh check
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-form-ident-diagnostics
+          path: out/check/
+          if-no-files-found: warn

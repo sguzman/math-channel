@@ -25,8 +25,9 @@
           default = pkgs.mkShell {
             packages = with pkgs; [
               rust stdenv.cc pkg-config ffmpeg typst git
-              fontconfig freetype openssl
+              fontconfig freetype openssl librsvg eb-garamond inter
             ];
+            FONTCONFIG_FILE = pkgs.makeFontsConf { fontDirectories = [ pkgs.eb-garamond pkgs.inter ]; };
             OXFRAME_NO_FFMPEG_DOWNLOAD = "1";
           };
         });

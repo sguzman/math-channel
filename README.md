@@ -1,6 +1,8 @@
-# Black Axiom
+# Proof & Form
 
-A public production repository for mathematical explanations, experiments, and animated videos. The channel is Black Axiom. See the [approved brand standard](branding/README.md) and [design tokens](branding/tokens.json).
+*Mathematics · Structure · Inquiry*
+
+A design-conscious mathematics channel and public production repository for rigorous exposition, visual explanation, research-adjacent inquiry and occasional mathematical satire. Mathematics is a practice of reasoning, structure and form, appreciated critically rather than mythologized. See the [approved brand standard](branding/README.md) and [design tokens](branding/tokens.json).
 
 ## Status
 
@@ -16,7 +18,7 @@ cargo run --release -- check
 cargo run --release -- render --out out/trial.mp4
 ```
 
-The first build downloads and compiles dependencies. Reuse the Nix store and Cargo cache between runs. The initial setup is not considered reproducibly pinned until both flake.lock and Cargo.lock have been generated, checked and committed. CI attempts the first build and publishes the lockfiles and preview as artifacts for review. Do not delete caches to troubleshoot routine errors.
+The first build downloads and compiles dependencies. Reuse the Nix store and Cargo cache between runs. Both flake.lock and Cargo.lock are committed; use locked builds. Do not delete caches to troubleshoot routine errors.
 
 The original smoke animation remains a technical test. A separate [example episode](episodes/0001-square-cube/README.md) exercises 2D graphics, true 3D meshes, plots and Typst typography. Render it with:
 
@@ -31,7 +33,8 @@ The example is a silent, text-led visual prototype; no permanent branding or pub
 - `src/`: renderer-specific scene code.
 - `episodes/`: renderer-independent exposition, narration, shot plans, references and mathematical data.
 - `docs/`: production decisions, engine acceptance criteria, current state.
-- `branding/`: approved identity, design tokens and editable SVG source assets.
+- `branding/`: active identity, design tokens, editable SVGs and export pipeline.
+- `branding/archive/`: superseded historical branding, not production assets.
 - `out/`: generated previews, reports and videos; ignored by Git.
 
 ## License
@@ -53,3 +56,7 @@ Original source and creative materials explicitly included in this repository ar
 ## Example 0005
 
 [On the Linear Growth of Progress](episodes/0005-linear-progress/README.md) — a short academic-figure meme for social media.
+
+## Channel presentation
+
+See the [launch handoff](branding/LAUNCH-HANDOFF.md) for brand assets, ident and verification status. Existing examples are historical prototypes.
