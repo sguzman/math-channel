@@ -80,3 +80,7 @@ User approved profile picture, banner and intro keyframe; corrected avatar and b
 ## Proof & Form initial CI correction — 2026-12-02
 
 Initial branding run 46935284877 failed on the strict Fontconfig family equality check, not a missing font. Updated export.sh and ident/render.sh to accept exact requested family membership in a comma-separated alias list. Retry via push-triggered CI; render and human QA remain pending.
+
+## Graphics export verified; ident lifetime correction — 2026-12-02
+
+[Run 46935548118](https://github.com/sguzman/math-channel/actions/runs/46935548118) passed font validation, nine PNG exports, dimensions and file-size checks, and [graphics artifact upload](https://github.com/sguzman/math-channel/actions/runs/46935548118/artifacts/15634913976). Visual inspection remains outstanding. Ident compilation failed with E0597 because register_font requires a static byte slice. Store the font bytes in a process-lifetime OnceLock instead of borrowing a local Vec. Corrected compilation/render pending CI. No design change, no font fallback, no new scope.

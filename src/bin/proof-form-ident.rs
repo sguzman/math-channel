@@ -30,7 +30,10 @@ async fn ident(view:View) {
 fn main() {
     let path=std::env::var("PROOF_FORM_FONT").expect("run through branding/ident/render.sh (sets PROOF_FORM_FONT)");
     let bytes=std::fs::read(path).expect("read EB Garamond");
-    let families=oxframe::register_font(&bytes);
+    // Oxframe retains font data for the process lifetime. Register once.
+    static FONT_BYTES: std::sync::OnceLock<Vec<u8>> = std::sync::OnceLock::new();
+    let bytes=FONT_BYTES.get_or_init(|| bytes);
+    let families=oxframe::register_font(bytes.as_slice());
     assert!(families.iter().any(|f|f=="EB Garamond"),"EB Garamond registration failed: {families:?}");
     let mut theme=Theme::dark().accent(bronze());
     theme.background=color!("#121417");theme.text=ivory();theme.muted=stone();

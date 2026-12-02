@@ -14,3 +14,7 @@ Resume from this document and docs/STATE.md; do not resurrect the archived ident
 ## CI correction — 2026-12-02
 
 [Initial run](https://github.com/sguzman/math-channel/actions/runs/46935284877) failed before graphics export: Fontconfig returned `EB Garamond,EB Garamond 08`, a valid comma-separated family alias list. Both font checks now test exact family membership, not whole-string equality; no fallback accepted. Corrected CI pending. No rendered assets or intro QA claimed.
+
+## Graphics export verified; ident lifetime correction — 2026-12-02
+
+[Run 46935548118](https://github.com/sguzman/math-channel/actions/runs/46935548118) passed font validation, nine PNG exports, dimensions and file-size checks, and [graphics artifact upload](https://github.com/sguzman/math-channel/actions/runs/46935548118/artifacts/15634913976). Visual inspection remains outstanding. Ident compilation failed with E0597 because register_font requires a static byte slice. Store the font bytes in a process-lifetime OnceLock instead of borrowing a local Vec. Corrected compilation/render pending CI. No design change, no font fallback, no new scope.
