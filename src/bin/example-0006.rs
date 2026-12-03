@@ -280,10 +280,9 @@ async fn quadratic_continuous(view:View) {
         vec![Vec2::new(l,y),Vec2::new(px(1.0),y),Vec2::new(px(1.0),py(1.0)),Vec2::new(l,py(1.0)),Vec2::new(l,y)]
     });
     let f=focus.clone();guide.opacity().bind(move||f.get());
-    for k in [0,2,3,4,5] {
-        let t=view.add(Txt::new().text(format!("World window [{:.4}, 1]²   ·   {}×",quad_origin(k as f64),1u32<<((k-1).max(0)))).font_size(32).fill(stone()).x(-710.0).y(475.0).opacity(0.0));
-        let z=camera.clone();t.opacity().bind(move||if (z.get()-k as f64).abs()<0.0001{1.0}else{0.0});
-    }
+    // Fixed caption stays readable during every camera move; the miniature
+    // map provides the changing world-window footprint without flashing text.
+    label(&view,"World-coordinate view · equal axis scales",-710.0,475.0,32,stone());
     // Full-domain miniature map remains visible throughout the camera journey.
     let mini=250.0;let mx=move|x:f64|420.0-mini/2.0+mini*x;let my=move|y:f64|310.0-mini*y;
     let map=view.add(Group::new());
