@@ -56,12 +56,15 @@ fn plot(view:&View,c:Curve,level:&Signal<f64>) {
     label(view,"0",px(0.0),py(0.0)+36.0,32,stone());label(view,"1",px(1.0),py(0.0)+36.0,32,stone());
 }
 fn counters(view:&View,c:Curve,level:&Signal<f64>,x:f64,y:f64) {
+    counters_visible(view,c,level,x,y,&Signal::new(1.0));
+}
+fn counters_visible(view:&View,c:Curve,level:&Signal<f64>,x:f64,y:f64,visible:&Signal<f64>) {
     for k in 0..=MAX_DEPTH {
         let g=view.add(Group::new().x(x).y(y).opacity(0.0));
         g.add(Txt::new().text(format!("LEVEL {k}   /   {} GAPS",1u32<<k)).font_size(32).fill(stone()).y(-72.0));
         g.add(Txt::new().text(format!("Recovered  {:.6}",area_value(left_sum(c,k)))).font_size(46).fill(bronze()));
         g.add(Txt::new().text(format!("Remaining  {:.6}",area_value(remaining(c,k)))).font_size(46).fill(ivory()).y(72.0));
-        let d=level.clone();g.opacity().bind(move||if d.get().floor() as u8==k {1.0}else{0.0});
+        let d=level.clone();let v=visible.clone();g.opacity().bind(move||if d.get().floor() as u8==k {v.get()}else{0.0});
     }
 }
 #[oxframe::scene]
@@ -148,8 +151,10 @@ async fn curved(view:View) {
     view.add(Math::new("E(a,b)=C(a,b)+E(a,m)+E(m,b)").size(55.0).color(bronze()).x(430.0).y(-100.0));
     label(&view,"Every gap splits into two.",430.0,25.0,46,ivory());
     label(&view,"Their shapes need not match.",430.0,105.0,46,stone());
-    counters(&view,Curve::Quadratic,&level,430.0,280.0);
-    wait_for(2.0).await;level.to(2.0,1.0).await;wait_for(2.5).await;
+    let show_counters=Signal::new(1.0_f64);
+    counters_visible(&view,Curve::Quadratic,&level,430.0,280.0,&show_counters);
+    wait_for(2.0).await;level.to(2.0,1.0).await;wait_for(2.1).await;
+    show_counters.to(0.0,0.4).await;
     let compare=view.add(Group::new().opacity(0.0));
     compare.add(Rect::new().width(1370.0).height(810.0).x(430.0).y(15.0).fill(color!("#121417")));
     compare.add(Txt::new().text("NORMALIZED SHAPES").font_size(32).fill(stone()).x(430.0).y(-300.0));
