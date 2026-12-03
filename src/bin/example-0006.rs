@@ -86,6 +86,136 @@ async fn opening(view:View) {
     counters(&view,Curve::Quadratic,&level,390.0,185.0);
     wait_for(1.5).await;level.to(3.0,2.0).await;wait_for(1.5).await;level.to(4.0,2.0).await;wait_for(1.0).await;
 }
+// A real square camera window in the linear example: both axes share the
+// same scale, and the rightmost residual occupies [a,1] × [a,1] at depth z.
+// Keep original rectangle identities: clip each world rectangle, not a
+// freshly constructed local approximation. All branches refine globally.
+fn camera_origin(z:f64)->f64 {1.0-2_f64.powf(-z)}
+fn camera_x(x:f64,z:f64)->f64 {px(((x-camera_origin(z))*2_f64.powf(z)).clamp(0.0,1.0))}
+fn camera_y(y:f64,z:f64)->f64 {py(((y-camera_origin(z))*2_f64.powf(z)).clamp(0.0,1.0))}
+fn clip_span(lo:f64,hi:f64,z:f64)->(f64,f64) {
+    let a=camera_origin(z);
+    (lo.clamp(a,1.0),hi.clamp(a,1.0))
+}
+
+#[oxframe::scene]
+async fn linear_continuous(view:View) {
+    let c=Curve::Linear;
+    let level=Signal::new(0.0_f64);
+    let camera=Signal::new(0.0_f64);
+    header(&view,"02 / THE RECURSIVE CONSTRUCTION","Inside the remaining area");
+    // Residual coverage shares a world-coordinate baseline with the exact
+    // recovered rectangles. Sampling affects display only, not the model.
+    for j in 0..256 {
+        let u=(j as f64+0.5)/256.0;
+        let strip=view.add(Rect::new().width(S/256.0).height(0.0).fill(slate()).opacity(0.55).x(px(u)));
+        let z=camera.clone();let d=level.clone();
+        strip.height().bind(move||{
+            let v=z.get();let a=camera_origin(v);let x=a+(1.0-a)*u;
+            let lo=recovered_height(c,x,d.get()).max(a).min(x);
+            (camera_y(lo,v)-camera_y(x,v)).max(0.0)
+        });
+        let z=camera.clone();let d=level.clone();
+        strip.y().bind(move||{
+            let v=z.get();let a=camera_origin(v);let x=a+(1.0-a)*u;
+            let lo=recovered_height(c,x,d.get()).max(a).min(x);
+            (camera_y(lo,v)+camera_y(x,v))/2.0
+        });
+    }
+    for k in 1..=MAX_DEPTH {
+        for cell in leaves(k-1) {
+            let (r,_)=cell.split(c);
+            let (a,b,lo,hi)=(x_value(r.a),x_value(r.b),y_value(r.lo),y_value(r.hi));
+            let node=view.add(Rect::new().width(0.0).height(0.0).fill(bronze()).stroke(color!("#121417")).line_width(1.0).opacity(0.0));
+            let z=camera.clone();node.width().bind(move||{let v=z.get();let (l,h)=clip_span(a,b,v);camera_x(h,v)-camera_x(l,v)});
+            let z=camera.clone();node.x().bind(move||{let v=z.get();let (l,h)=clip_span(a,b,v);(camera_x(l,v)+camera_x(h,v))/2.0});
+            let z=camera.clone();let d=level.clone();node.height().bind(move||{
+                let v=z.get();let top=lo+(hi-lo)*(d.get()-f64::from(k-1)).clamp(0.0,1.0);
+                let (l,h)=clip_span(lo,top,v);camera_y(l,v)-camera_y(h,v)
+            });
+            let z=camera.clone();let d=level.clone();node.y().bind(move||{
+                let v=z.get();let top=lo+(hi-lo)*(d.get()-f64::from(k-1)).clamp(0.0,1.0);
+                let (l,h)=clip_span(lo,top,v);(camera_y(l,v)+camera_y(h,v))/2.0
+            });
+            let z=camera.clone();let d=level.clone();node.opacity().bind(move||{
+                let top=lo+(hi-lo)*(d.get()-f64::from(k-1)).clamp(0.0,1.0);
+                if b>camera_origin(z.get()) && top>lo.max(camera_origin(z.get())) {0.88}else{0.0}
+            });
+        }
+    }
+    view.add(Line::new().points([(px(0.0),py(0.0)),(px(1.0),py(1.0))]).stroke(ivory()).line_width(5.0));
+    view.add(Line::new().points([(px(0.0),py(1.0)),(px(0.0),py(0.0)),(px(1.0),py(0.0))]).stroke(stone()).line_width(2.0));
+    // Highlight the actual next child in world coordinates BEFORE the camera
+    // moves. Its outline expands into the main viewport during travel.
+    let focus=Signal::new(0.0_f64);
+    let target=Signal::new(1.0_f64);
+    let guide=view.add(Line::new().points([(0.0,0.0),(0.0,0.0)]).stroke(ivory()).line_width(3.0).opacity(0.0));
+    let z=camera.clone();let q=target.clone();
+    guide.points().bind(move||{
+        let v=z.get();let a=camera_origin(q.get());let l=camera_x(a,v);let y=camera_y(a,v);
+        vec![Vec2::new(l,y),Vec2::new(px(1.0),y),Vec2::new(px(1.0),py(1.0)),Vec2::new(l,py(1.0)),Vec2::new(l,y)]
+    });
+    let f=focus.clone();guide.opacity().bind(move||f.get());
+    for k in 0..=4 {
+        let t=view.add(Txt::new().text(format!("x, y ∈ [{:.4}, 1]   ·   {}×",camera_origin(k as f64),1u32<<k)).font_size(33).fill(stone()).x(-710.0).y(475.0).opacity(0.0));
+        let z=camera.clone();t.opacity().bind(move||if (z.get()-k as f64).abs()<0.0001{1.0}else{0.0});
+    }
+    // Quiet, stationary equation rail. Each term enters with its matching
+    // global recovery; previously introduced terms remain in place.
+    view.add(Math::new("f(x)=x").size(78.0).color(ivory()).x(420.0).y(-300.0));
+    label(&view,"Each refinement recovers half the total gap.",420.0,-192.0,43,stone());
+    let terms=[("1/4",80.0),("+ 1/8",285.0),("+ 1/16",525.0),("+ dots",790.0)];
+    for (i,(term,x)) in terms.into_iter().enumerate(){
+        let node=view.add(Math::new(term).size(65.0).color(bronze()).x(x).y(-85.0).opacity(0.0));
+        let d=level.clone();node.opacity().bind(move|| (d.get()-i as f64).clamp(0.0,1.0));
+    }
+    // Persistent miniature overview, independent of the camera. This is the
+    // full domain, not a claim that a single branch accounts for the integral.
+    let mini_x=420.0;let mini_y=345.0;let mini=290.0;
+    let mx=move |x:f64|mini_x-mini/2.0+mini*x;
+    let my=move |y:f64|mini_y-mini*y;
+    for j in 0..128 {
+        let x=(j as f64+0.5)/128.0;
+        let gap=view.add(Rect::new().width(mini/128.0).height(0.0).x(mx(x)).fill(slate()).opacity(0.55));
+        let d=level.clone();gap.height().bind(move||mini*(x-recovered_height(c,x,d.get())).max(0.0));
+        let d=level.clone();gap.y().bind(move||my((x+recovered_height(c,x,d.get()))/2.0));
+    }
+    for r in additions(c,MAX_DEPTH) {
+        // Derive generation from dyadic rectangle width.
+        let k=(X/(r.b-r.a)).ilog2() as f64;
+        let (a,b,lo,hi)=(x_value(r.a),x_value(r.b),y_value(r.lo),y_value(r.hi));
+        let node=view.add(Rect::new().width(mini*(b-a)).height(0.0).x(mx((a+b)/2.0)).fill(bronze()).opacity(0.85));
+        let d=level.clone();node.height().bind(move||mini*(hi-lo)*(d.get()-k+1.0).clamp(0.0,1.0));
+        let d=level.clone();node.y().bind(move||my(lo+(hi-lo)*(d.get()-k+1.0).clamp(0.0,1.0)/2.0));
+    }
+    view.add(Line::new().points([(mx(0.0),my(0.0)),(mx(1.0),my(1.0))]).stroke(ivory()).line_width(2.0));
+    let mini_focus=view.add(Line::new().points([(0.0,0.0),(0.0,0.0)]).stroke(ivory()).line_width(2.0));
+    let z=camera.clone();mini_focus.points().bind(move||{
+        let a=camera_origin(z.get());let l=mx(a);let y=my(a);
+        vec![Vec2::new(l,y),Vec2::new(mx(1.0),y),Vec2::new(mx(1.0),my(1.0)),Vec2::new(l,my(1.0)),Vec2::new(l,y)]
+    });
+    label(&view,"All branches refine together",420.0,400.0,34,stone());
+    let summary=view.add(Math::new("integral_0^1 x dif x = 1/2").size(76.0).color(ivory()).x(420.0).y(510.0).opacity(0.0));
+    transition(Transition::fade().duration(0.8)).await;
+    wait_for(0.8).await;
+    for k in 1..=4 {
+        level.to(k as f64,1.65).ease(presets::LINEAR).await;
+        target.set(k as f64);
+        focus.to(1.0,0.35).await;
+        wait_for(0.35).await;
+        camera.to(k as f64,1.55).await;
+        focus.to(0.0,0.3).await;
+    }
+    // Pull back through exactly the same world geometry, with accumulated
+    // rectangles preserved, then refine the whole domain twice.
+    wait_for(0.6).await;
+    camera.to(0.0,2.6).await;
+    level.to(5.0,1.4).await;
+    level.to(6.0,1.4).await;
+    summary.opacity().to(1.0,1.0).await;
+    wait_for(2.5).await;
+}
+
 #[oxframe::scene]
 async fn linear(view:View) {
     transition(Transition::fade().duration(0.8)).await;
@@ -230,5 +360,5 @@ fn main() {
     let mut theme=Theme::dark().accent(bronze());
     theme.background=color!("#121417");theme.text=ivory();theme.muted=stone();
     Project::new("example-0006-recursive-riemann").size(2560,1440).fps(60).theme(theme)
-      .scene(opening()).scene(linear()).scene(linear_zoom()).scene(series()).scene(curved()).scene(curved_zoom()).scene(conclusion()).main();
+      .scene(opening()).scene(linear_continuous()).scene(curved()).scene(curved_zoom()).scene(conclusion()).main();
 }
