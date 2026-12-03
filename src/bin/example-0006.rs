@@ -21,6 +21,16 @@ fn header(view:&View,chapter:&str,title:&str) {
 fn label(view:&View,t:&str,x:f64,y:f64,size:u32,c:Color) {
     view.add(Txt::new().text(t).font_size(size).fill(c).x(x).y(y));
 }
+// During a fractional refinement, grow the new right-half rectangle vertically.
+// The slate boundary follows exactly the same partially recovered height.
+fn recovered_height(c:Curve,x:f64,depth:f64)->f64 {
+    let k=depth.floor().clamp(0.0,MAX_DEPTH as f64);
+    let n=2_f64.powf(k);
+    let a=(x*n).floor()/n;
+    let m=a+0.5/n;
+    let t=(depth-k).clamp(0.0,1.0);
+    c.sample(a)+if x>=m && k<MAX_DEPTH as f64 {t*(c.sample(m)-c.sample(a))}else{0.0}
+}
 fn plot(view:&View,c:Curve,level:&Signal<f64>) {
     for i in 0..=4 {
         let t=i as f64/4.0;
@@ -34,12 +44,10 @@ fn plot(view:&View,c:Curve,level:&Signal<f64>) {
         let h=c.sample(x);
         let strip=view.add(Rect::new().width(S/256.0).height(0.0).fill(slate()).opacity(0.55).x(px(x)));
         let d=level.clone();strip.height().bind(move||{
-            let n=2_f64.powi(d.get().floor() as i32);
-            S*(h-c.sample((x*n).floor()/n)).max(0.0)
+            S*(h-recovered_height(c,x,d.get())).max(0.0)
         });
         let d=level.clone();strip.y().bind(move||{
-            let n=2_f64.powi(d.get().floor() as i32);
-            py((h+c.sample((x*n).floor()/n))/2.0)
+            py((h+recovered_height(c,x,d.get()))/2.0)
         });
     }
     for k in 1..=MAX_DEPTH {
@@ -47,8 +55,10 @@ fn plot(view:&View,c:Curve,level:&Signal<f64>) {
             let (r,_)=cell.split(c);
             let a=x_value(r.a);let b=x_value(r.b);
             let lo=y_value(r.lo);let hi=y_value(r.hi);
-            let rect=view.add(Rect::new().width(S*(b-a)).height(S*(hi-lo)).x(px((a+b)/2.0)).y(py((lo+hi)/2.0)).fill(bronze()).stroke(color!("#121417")).line_width(1.0).opacity(0.0));
-            let d=level.clone();rect.opacity().bind(move||if d.get()>=k as f64 {0.88}else{0.0});
+            let rect=view.add(Rect::new().width(S*(b-a)).height(0.0).x(px((a+b)/2.0)).y(py(lo)).fill(bronze()).stroke(color!("#121417")).line_width(1.0).opacity(0.0));
+            let d=level.clone();rect.height().bind(move||S*(hi-lo)*(d.get()-f64::from(k-1)).clamp(0.0,1.0));
+            let d=level.clone();rect.y().bind(move||py(lo+(hi-lo)*(d.get()-f64::from(k-1)).clamp(0.0,1.0)/2.0));
+            let d=level.clone();rect.opacity().bind(move||if d.get()>f64::from(k-1) {0.88}else{0.0});
         }
     }
     view.add(Line::new().points((0..=256).map(|i|{let x=i as f64/256.0;(px(x),py(c.sample(x)))}).collect::<Vec<_>>()).stroke(ivory()).line_width(5.0));
@@ -61,7 +71,7 @@ fn counters(view:&View,c:Curve,level:&Signal<f64>,x:f64,y:f64) {
 fn counters_visible(view:&View,c:Curve,level:&Signal<f64>,x:f64,y:f64,visible:&Signal<f64>) {
     for k in 0..=MAX_DEPTH {
         let g=view.add(Group::new().x(x).y(y).opacity(0.0));
-        g.add(Txt::new().text(format!("LEVEL {k}   /   {} GAPS",1u32<<k)).font_size(32).fill(stone()).y(-72.0));
+        g.add(Txt::new().text(format!("COMPLETED LEVEL {k}   /   {} GAPS",1u32<<k)).font_size(32).fill(stone()).y(-72.0));
         g.add(Txt::new().text(format!("Recovered  {:.6}",area_value(left_sum(c,k)))).font_size(46).fill(bronze()));
         g.add(Txt::new().text(format!("Remaining  {:.6}",area_value(remaining(c,k)))).font_size(46).fill(ivory()).y(72.0));
         let d=level.clone();let v=visible.clone();g.opacity().bind(move||if d.get().floor() as u8==k {v.get()}else{0.0});
@@ -74,17 +84,18 @@ async fn opening(view:View) {
     label(&view,"What if we integrated",390.0,-180.0,62,ivory());
     label(&view,"the error itself?",390.0,-90.0,70,bronze());
     counters(&view,Curve::Quadratic,&level,390.0,185.0);
-    wait_for(3.0).await;level.to(3.0,0.9).await;wait_for(4.1).await;
+    wait_for(1.5).await;level.to(3.0,2.0).await;wait_for(1.5).await;level.to(4.0,2.0).await;wait_for(1.0).await;
 }
 #[oxframe::scene]
 async fn linear(view:View) {
+    transition(Transition::fade().duration(0.8)).await;
     header(&view,"02 / A SIMPLE CASE","Recover a rectangle");
     let level=Signal::new(0.0);plot(&view,Curve::Linear,&level);
     view.add(Math::new("f(x)=x").size(84.0).color(ivory()).x(390.0).y(-270.0));
     label(&view,"Bisect the remaining region.",390.0,-120.0,48,ivory());
     label(&view,"Two smaller gaps remain.",390.0,-42.0,48,stone());
     counters(&view,Curve::Linear,&level,390.0,180.0);
-    wait_for(3.0).await;level.to(1.0,0.8).await;wait_for(5.2).await;
+    wait_for(1.5).await;level.to(1.0,3.0).await;wait_for(2.5).await;
 }
 // A local view interpolates the *world interval*, then samples the true curve.
 // Equal x/y world scale; no independent stretching or fabricated curve shape.
@@ -95,56 +106,80 @@ async fn zoom_impl(view:View,quadratic:bool) {
     let first=if quadratic {2}else{1};
     let level=Signal::new(first as f64);plot(&view,c,&level);
     let cam=Signal::new(first as f64);
-    let center=430.0;let bottom=300.0;let extent=610.0;
-    // Follow rightmost descendants. World a=1-2^-cam, b=1.
-    // Scale by 2^-cam; for quadratic use half the pixels per unit in BOTH axes to fit slope <=2.
+    let center=420.0;let bottom=325.0;let extent=720.0;
     let factor=if quadratic {extent/2.0}else{extent};
+    let start=center-factor/2.0;
+    // World viewport: right edge stays at x=1. Its width shrinks continuously.
+    // While moving into a child, the existing filled rectangle remains attached
+    // to world coordinates and is cropped by the new baseline, never reset on screen.
     let outline=view.add(Line::new().points([(0.0,0.0),(0.0,0.0)]).stroke(bronze()).line_width(3.0));
     let z=cam.clone();outline.points().bind(move||{
         let a=1.0-2_f64.powf(-z.get());let y=c.sample(a);
         vec![Vec2::new(px(a),py(y)),Vec2::new(px(1.0),py(y)),Vec2::new(px(1.0),py(1.0)),Vec2::new(px(a),py(1.0)),Vec2::new(px(a),py(y))]
     });
-    let start=center-factor/2.0;
-    for i in 0..160 {
-        let u=(i as f64+0.5)/160.0;
-        let strip=view.add(Rect::new().width(factor/160.0).height(0.0).fill(slate()).opacity(0.65).x(start+factor*u));
-        let z=cam.clone();strip.height().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;factor*(c.sample(a+h*u)-c.sample(a))/h});
-        let z=cam.clone();strip.y().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;bottom-factor*(c.sample(a+h*u)-c.sample(a))/h/2.0});
+    // Use the global continuous refinement signal for the inset too.
+    // Each strip's filled and residual portions share the same world baseline.
+    for i in 0..192 {
+        let u=(i as f64+0.5)/192.0;
+        let gap=view.add(Rect::new().width(factor/192.0).height(0.0).fill(slate()).opacity(0.65).x(start+factor*u));
+        let z=cam.clone();let d=level.clone();gap.height().bind(move||{
+            let h=2_f64.powf(-z.get());let a=1.0-h;let x=a+h*u;
+            factor*(c.sample(x)-recovered_height(c,x,d.get()).max(c.sample(a))).max(0.0)/h
+        });
+        let z=cam.clone();let d=level.clone();gap.y().bind(move||{
+            let h=2_f64.powf(-z.get());let a=1.0-h;let x=a+h*u;let base=c.sample(a);
+            bottom-factor*((c.sample(x)+recovered_height(c,x,d.get()).max(base))/2.0-base)/h
+        });
+        let fill=view.add(Rect::new().width(factor/192.0).height(0.0).fill(bronze()).x(start+factor*u));
+        let z=cam.clone();let d=level.clone();fill.height().bind(move||{
+            let h=2_f64.powf(-z.get());let a=1.0-h;
+            factor*(recovered_height(c,a+h*u,d.get())-c.sample(a)).max(0.0)/h
+        });
+        let z=cam.clone();let d=level.clone();fill.y().bind(move||{
+            let h=2_f64.powf(-z.get());let a=1.0-h;
+            bottom-factor*(recovered_height(c,a+h*u,d.get())-c.sample(a)).max(0.0)/h/2.0
+        });
     }
     let path=view.add(Line::new().points([(0.0,0.0),(0.0,0.0)]).stroke(ivory()).line_width(4.0));
-    let z=cam.clone();path.points().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;(0..=160).map(|i|{let u=i as f64/160.0;Vec2::new(start+factor*u,bottom-factor*(c.sample(a+h*u)-c.sample(a))/h)}).collect()});
+    let z=cam.clone();path.points().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;(0..=192).map(|i|{let u=i as f64/192.0;Vec2::new(start+factor*u,bottom-factor*(c.sample(a+h*u)-c.sample(a))/h)}).collect()});
     view.add(Line::new().points([(start,bottom-extent),(start,bottom),(start+factor,bottom)]).stroke(stone()).line_width(2.0));
-    let reveal=Signal::new(0.0_f64);
-    let r=view.add(Rect::new().width(factor/2.0).height(0.0).x(start+factor*0.75).fill(bronze()).stroke(ivory()).line_width(1.0));
-    let z=cam.clone();let p=reveal.clone();r.height().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;factor*(c.sample(a+h/2.0)-c.sample(a))/h*p.get()});
-    let z=cam.clone();let p=reveal.clone();r.y().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;bottom-factor*(c.sample(a+h/2.0)-c.sample(a))/h*p.get()/2.0});
+    // Visible midpoint moves out of the viewport as the right child becomes the parent.
+    let midpoint=view.add(Line::new().points([(0.0,0.0),(0.0,0.0)]).stroke(stone()).line_width(2.0));
+    let z=cam.clone();let d=level.clone();midpoint.points().bind(move||{
+        let h=2_f64.powf(-z.get());let a=1.0-h;
+        let parent_depth=(d.get()-0.000001).floor().max(first as f64);
+        let m=1.0-2_f64.powf(-parent_depth-1.0);
+        let u=((m-a)/h).clamp(0.0,1.0);let x=start+factor*u;
+        vec![Vec2::new(x,bottom),Vec2::new(x,bottom-factor*(c.sample(a+h*u)-c.sample(a))/h)]
+    });
     label(&view,"GLOBAL REFINEMENT",-710.0,490.0,32,stone());
-    label(&view,"LOCAL MAGNIFICATION · RIGHT CHILD",center,390.0,32,stone());
-    label(&view,"Equal horizontal and vertical scale",center,445.0,29,stone());
-    for k in 1..=4 {
-        let t=view.add(Txt::new().text(format!("Selected interval: [{:.4}, 1]",1.0-2_f64.powi(-k))).font_size(36).fill(ivory()).x(center).y(515.0).opacity(0.0));
+    label(&view,"FOLLOW THE RIGHT CHILD",center,400.0,36,ivory());
+    label(&view,"Equal horizontal and vertical scale",center,455.0,30,stone());
+    for k in first..=5 {
+        let t=view.add(Txt::new().text(format!("Magnification: {}×",1u32<<k)).font_size(36).fill(bronze()).x(center).y(520.0).opacity(0.0));
         let z=cam.clone();t.opacity().bind(move||if (z.get()-k as f64).abs()<0.001 {1.0}else{0.0});
     }
     for k in first..=4 {
-        reveal.to(1.0,0.7).await;
-        level.set((k+1) as f64);
-        wait_for(1.0).await;
-        if k<4 {reveal.set(0.0);cam.to((k+1) as f64,1.3).await;wait_for(0.25).await;}
+        level.to((k+1) as f64,1.35).ease(presets::LINEAR).await;
+        wait_for(0.45).await;
+        cam.to((k+1) as f64,1.4).await;
     }
-    wait_for(if quadratic {3.8}else{0.55}).await;
+    wait_for(if quadratic {1.2}else{0.45}).await;
 }
 #[oxframe::scene]
 async fn series(view:View) {
+    transition(Transition::fade().duration(0.8)).await;
     header(&view,"04 / THE LIMIT","The error halves at every level");
-    let level=Signal::new(1.0);plot(&view,Curve::Linear,&level);
+    let level=Signal::new(5.0);plot(&view,Curve::Linear,&level);
     counters(&view,Curve::Linear,&level,430.0,-160.0);
     view.add(Math::new("1/4 + 1/8 + 1/16 + dots").size(74.0).color(bronze()).x(430.0).y(130.0));
     let eq=view.add(Math::new("integral_0^1 x dif x = 1/2").size(90.0).color(ivory()).x(430.0).y(280.0).opacity(0.0));
-    for k in 2..=6 {level.to(k as f64,0.5).await;wait_for(0.8).await;}
-    eq.opacity().to(1.0,0.7).await;wait_for(3.8).await;
+    wait_for(2.0).await;level.to(6.0,2.0).await;wait_for(1.0).await;
+    eq.opacity().to(1.0,1.0).await;wait_for(2.0).await;
 }
 #[oxframe::scene]
 async fn curved(view:View) {
+    transition(Transition::fade().duration(0.8)).await;
     header(&view,"05 / BEYOND STRAIGHT LINES","The same rule for a parabola");
     let level=Signal::new(1.0);plot(&view,Curve::Quadratic,&level);
     view.add(Math::new("f(x)=x^2").size(84.0).color(ivory()).x(430.0).y(-250.0));
@@ -167,29 +202,30 @@ async fn curved(view:View) {
         compare.add(Txt::new().text(name).font_size(38).fill(ivory()).x(cx).y(245.0));
     }
     compare.add(Txt::new().text("Each axis normalized separately; not equal world scales.").font_size(30).fill(stone()).x(430.0).y(335.0));
-    compare.opacity().to(1.0,0.7).await;wait_for(6.8).await;
+    compare.opacity().to(1.0,1.2).await;wait_for(3.0).await;
 }
 #[oxframe::scene]
 async fn conclusion(view:View) {
+    transition(Transition::fade().duration(0.8)).await;
     header(&view,"06 / CONVERGENCE","Account for every scale");
     let level=Signal::new(5.0);plot(&view,Curve::Quadratic,&level);
     view.add(Math::new("0 <= E_k <= (f(1)-f(0))/2^k").size(72.0).color(ivory()).x(430.0).y(-245.0));
     label(&view,"The total gap is bounded.",430.0,-125.0,45,stone());
     counters(&view,Curve::Quadratic,&level,430.0,30.0);
     let limit=view.add(Math::new("lim_(k -> infinity) E_k = 0").size(76.0).color(bronze()).x(430.0).y(260.0).opacity(0.0));
-    wait_for(2.1).await;level.to(6.0,0.7).await;wait_for(5.6).await;
+    wait_for(1.5).await;level.to(6.0,2.2).await;wait_for(1.0).await;
     limit.opacity().to(1.0,0.6).await;wait_for(2.0).await;
     let result=view.add(Group::new().opacity(0.0));
     result.add(Rect::new().width(2460.0).height(1340.0).fill(color!("#121417")));
     result.add(Math::new("L_n = 1/3 - 1/(2n) + 1/(6n^2)").size(100.0).color(stone()).y(-260.0));
     result.add(Math::new("integral_0^1 x^2 dif x = 1/3").size(145.0).color(bronze()).y(0.0));
     result.add(Txt::new().text("The integral is the limit of all recovered area.").font_size(58).fill(ivory()).y(260.0));
-    result.opacity().to(1.0,0.8).await;wait_for(6.5).await;
+    result.opacity().to(1.0,1.2).await;wait_for(3.5).await;
 }
 #[oxframe::scene]
-async fn linear_zoom(view:View) { zoom_impl(view,false).await; }
+async fn linear_zoom(view:View) { transition(Transition::fade().duration(0.8)).await; zoom_impl(view,false).await; }
 #[oxframe::scene]
-async fn curved_zoom(view:View) { zoom_impl(view,true).await; }
+async fn curved_zoom(view:View) { transition(Transition::fade().duration(0.8)).await; zoom_impl(view,true).await; }
 fn main() {
     let mut theme=Theme::dark().accent(bronze());
     theme.background=color!("#121417");theme.text=ivory();theme.muted=stone();
