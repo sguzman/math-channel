@@ -1,0 +1,26 @@
+# Episode 0006 — Inside the Error (working title)
+
+## Owner concept and scope
+
+2026-12-02: the owner proposed Riemann sums without a finite stopping point: zoom into each error zone and repeat the procedure indefinitely. Requested high-reasoning planning and interpretation before production.
+
+Interpretation proposed for approval: preserve the already recovered area; treat each remaining region as a new local integration problem; bisect, recover an additional rectangle, and recursively process both child residuals. All branches are refined at each displayed level. Camera visits selected descendants and an overview shows every branch. No claim of a novel quadrature algorithm: this is an incremental geometric interpretation of dyadic left Riemann sums for increasing functions.
+
+## Editorial / production decisions proposed
+
+- Working title: Inside the Error. Alternate: Riemann Sums: Inside the Error.
+- Begin with y=x for exact self-similarity and an elementary geometric series; use y=x² as the main curved example. Both on [0,1]. Show the area as a limit, never imply that a finite partition equals the integral.
+- Proof & Form visual standard: ivory curve, bronze recovered rectangles, slate residuals with distinct boundaries. Maintain clear contrast and scale labels. Smooth camera transformations, not jump cuts.
+- Target 80–90 seconds, native 2560×1440, 60 fps, silent text-led exposition by default (narration not selected). Short approved ident at end rather than before the hook. No upload or publication.
+- Use existing pinned Oxframe/Rust/Typst and Nix environment. No custom engine, new dependency campaign or retroactive changes to other videos.
+- Detailed [mathematics](exposition.md), [shot plan](shot-plan.md), [exact reference data](reference-data.json).
+
+## Production acceptance / handoff
+
+P00 — Plan and exact mathematics recorded; owner confirmation of interpretation and production authorization pending.
+P01 — Implement pure Rust residual/refinement model and tests against exact rational identities and reference table. Test child residual partition, rectangle containment, unique interval coverage, monotonic area increase and area conservation; distinguish coordinates from display camera.
+P02 — Implement storyboard in a dedicated src/bin/example-0006.rs; bounded camera zoom and dynamic overlays, branch overview, labels and formula reveal. At most 64 live residuals; finite rendering is illustration of infinite recursion. Use exact dyadic geometry; do not interpolate between incompatible area states.
+P03 — Dedicated CI, locked Nix build, model tests, native render, H.264/yuv420p/faststart delivery, ffprobe, full decode, layout checks, storyboard and artifact upload. Preserve prior episodes and lockfiles. If an automated check cannot certify geometry or motion, verify separately rather than ignoring it.
+P04 — Inspect actual rendered sequence, sample each recursive level, confirm zoom targets and true scaling, legibility and math values. Record exact commit/run/artifact and limitations. Deliver playable file and ask for one owner visual QA pass. No publication.
+
+Stop at P00 until owner authorizes production (e.g. Continue). This plan does not itself approve or implement the renderer. After approval, P01–P04 are the bounded campaign. No need to invent additional shots or episodes.

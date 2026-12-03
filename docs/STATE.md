@@ -92,3 +92,7 @@ Initial branding run 46935284877 failed on the strict Fontconfig family equality
 ## Owner visual approval — 2026-12-02
 
 Owner approved the delivered Proof & Form branding and intro, and asked to close the rebrand campaign and move on to a new video idea. Branding implementation and available verification complete. No further branding work required. Live YouTube Studio preview/account setup and publication are not part of this completed engineering scope; no publication performed. Await the new video concept before starting episode work.
+
+## Episode 0006 — recursive Riemann residuals (planning, 2026-12-02)
+
+Owner proposed recursively zooming into each Riemann-sum error region and repeating the integration procedure indefinitely. Planning interpretation: incremental dyadic left-sum refinement for nondecreasing functions, exact residual recurrence, linear self-similarity demonstration then curved quadratic main case; all branches refine, zoom visits representative descendants, limit proof avoids pretending finite termination is exact. [Episode plan](../episodes/0006-recursive-riemann/README.md), separate exposition, shot plan and exact reference data recorded. Proposed 86.87 s silent text-led 1440p60, existing Proof & Form style and pinned engine. No implementation or publication authorized yet; owner confirmation of plan / Continue starts bounded production. Previous branding campaign closed.

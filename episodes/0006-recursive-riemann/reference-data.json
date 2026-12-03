@@ -1,0 +1,173 @@
+{
+  "description": "Exact rational [numerator,denominator], depth k, n=2^k; uniform left sums and remaining errors. Computed by direct integer sums, independently compared to closed forms.",
+  "rows": [
+    {
+      "k": 0,
+      "n": 1,
+      "linear": {
+        "recovered": [
+          0,
+          1
+        ],
+        "residual": [
+          1,
+          2
+        ]
+      },
+      "quadratic": {
+        "recovered": [
+          0,
+          1
+        ],
+        "residual": [
+          1,
+          3
+        ]
+      }
+    },
+    {
+      "k": 1,
+      "n": 2,
+      "linear": {
+        "recovered": [
+          1,
+          4
+        ],
+        "residual": [
+          1,
+          4
+        ]
+      },
+      "quadratic": {
+        "recovered": [
+          1,
+          8
+        ],
+        "residual": [
+          5,
+          24
+        ]
+      }
+    },
+    {
+      "k": 2,
+      "n": 4,
+      "linear": {
+        "recovered": [
+          3,
+          8
+        ],
+        "residual": [
+          1,
+          8
+        ]
+      },
+      "quadratic": {
+        "recovered": [
+          7,
+          32
+        ],
+        "residual": [
+          11,
+          96
+        ]
+      }
+    },
+    {
+      "k": 3,
+      "n": 8,
+      "linear": {
+        "recovered": [
+          7,
+          16
+        ],
+        "residual": [
+          1,
+          16
+        ]
+      },
+      "quadratic": {
+        "recovered": [
+          35,
+          128
+        ],
+        "residual": [
+          23,
+          384
+        ]
+      }
+    },
+    {
+      "k": 4,
+      "n": 16,
+      "linear": {
+        "recovered": [
+          15,
+          32
+        ],
+        "residual": [
+          1,
+          32
+        ]
+      },
+      "quadratic": {
+        "recovered": [
+          155,
+          512
+        ],
+        "residual": [
+          47,
+          1536
+        ]
+      }
+    },
+    {
+      "k": 5,
+      "n": 32,
+      "linear": {
+        "recovered": [
+          31,
+          64
+        ],
+        "residual": [
+          1,
+          64
+        ]
+      },
+      "quadratic": {
+        "recovered": [
+          651,
+          2048
+        ],
+        "residual": [
+          95,
+          6144
+        ]
+      }
+    },
+    {
+      "k": 6,
+      "n": 64,
+      "linear": {
+        "recovered": [
+          63,
+          128
+        ],
+        "residual": [
+          1,
+          128
+        ]
+      },
+      "quadratic": {
+        "recovered": [
+          2667,
+          8192
+        ],
+        "residual": [
+          191,
+          24576
+        ]
+      }
+    }
+  ]
+}
