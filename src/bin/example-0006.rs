@@ -89,8 +89,9 @@ async fn linear(view:View) {
 async fn zoom_impl(view:View,quadratic:bool) {
     let c=if quadratic {Curve::Quadratic}else{Curve::Linear};
     header(&view,if quadratic {"05 / CURVED RESIDUALS"}else{"03 / RECURSION"},if quadratic {"Same operation, different shapes"}else{"A smaller copy of the problem"});
-    let level=Signal::new(1.0);plot(&view,c,&level);
-    let cam=Signal::new(1.0_f64);
+    let first=if quadratic {2}else{1};
+    let level=Signal::new(first as f64);plot(&view,c,&level);
+    let cam=Signal::new(first as f64);
     let center=430.0;let bottom=300.0;let extent=610.0;
     // Follow rightmost descendants. World a=1-2^-cam, b=1.
     // Scale by 2^-cam; for quadratic use half the pixels per unit in BOTH axes to fit slope <=2.
@@ -115,19 +116,19 @@ async fn zoom_impl(view:View,quadratic:bool) {
     let z=cam.clone();let p=reveal.clone();r.height().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;factor*(c.sample(a+h/2.0)-c.sample(a))/h*p.get()});
     let z=cam.clone();let p=reveal.clone();r.y().bind(move||{let h=2_f64.powf(-z.get());let a=1.0-h;bottom-factor*(c.sample(a+h/2.0)-c.sample(a))/h*p.get()/2.0});
     label(&view,"GLOBAL REFINEMENT",-710.0,490.0,32,stone());
-    label(&view,"LOCAL MAGNIFICATION",center,390.0,32,stone());
+    label(&view,"LOCAL MAGNIFICATION · RIGHT CHILD",center,390.0,32,stone());
     label(&view,"Equal horizontal and vertical scale",center,445.0,29,stone());
     for k in 1..=4 {
         let t=view.add(Txt::new().text(format!("Selected interval: [{:.4}, 1]",1.0-2_f64.powi(-k))).font_size(36).fill(ivory()).x(center).y(515.0).opacity(0.0));
         let z=cam.clone();t.opacity().bind(move||if (z.get()-k as f64).abs()<0.001 {1.0}else{0.0});
     }
-    for k in 1..=4 {
+    for k in first..=4 {
         reveal.to(1.0,0.7).await;
         level.set((k+1) as f64);
         wait_for(1.0).await;
-        if k<4 {reveal.to(0.0,0.25).await;cam.to((k+1) as f64,1.3).await;}
+        if k<4 {reveal.set(0.0);cam.to((k+1) as f64,1.3).await;wait_for(0.25).await;}
     }
-    wait_for(0.55).await;
+    wait_for(if quadratic {3.8}else{0.55}).await;
 }
 #[oxframe::scene]
 async fn series(view:View) {
@@ -142,26 +143,39 @@ async fn series(view:View) {
 #[oxframe::scene]
 async fn curved(view:View) {
     header(&view,"05 / BEYOND STRAIGHT LINES","The same rule for a parabola");
-    let level=Signal::new(2.0);plot(&view,Curve::Quadratic,&level);
+    let level=Signal::new(1.0);plot(&view,Curve::Quadratic,&level);
     view.add(Math::new("f(x)=x^2").size(84.0).color(ivory()).x(430.0).y(-250.0));
     view.add(Math::new("E(a,b)=C(a,b)+E(a,m)+E(m,b)").size(55.0).color(bronze()).x(430.0).y(-100.0));
     label(&view,"Every gap splits into two.",430.0,25.0,46,ivory());
     label(&view,"Their shapes need not match.",430.0,105.0,46,stone());
     counters(&view,Curve::Quadratic,&level,430.0,280.0);
-    wait_for(4.0).await;level.to(3.0,1.0).await;wait_for(8.0).await;
+    wait_for(2.0).await;level.to(2.0,1.0).await;wait_for(2.5).await;
+    let compare=view.add(Group::new().opacity(0.0));
+    compare.add(Rect::new().width(1370.0).height(810.0).x(430.0).y(15.0).fill(color!("#121417")));
+    compare.add(Txt::new().text("NORMALIZED SHAPES").font_size(32).fill(stone()).x(430.0).y(-300.0));
+    for (a,cx,name) in [(0.0,130.0,"Leftmost gap"),(0.75,730.0,"Rightmost gap")] {
+        let h=0.25;let base=a*a;let dh=(a+h)*(a+h)-base;let w=380.0;let by=190.0;
+        for j in 0..128 {let u=(j as f64+0.5)/128.0;let v=((a+h*u)*(a+h*u)-base)/dh;
+            compare.add(Rect::new().width(w/128.0).height(w*v).x(cx-w/2.0+w*u).y(by-w*v/2.0).fill(slate()).opacity(0.65));}
+        compare.add(Line::new().points((0..=128).map(|j|{let u=j as f64/128.0;(cx-w/2.0+w*u,by-w*((a+h*u)*(a+h*u)-base)/dh)}).collect::<Vec<_>>()).stroke(ivory()).line_width(4.0));
+        compare.add(Line::new().points([(cx-w/2.0,by-w),(cx-w/2.0,by),(cx+w/2.0,by)]).stroke(stone()).line_width(2.0));
+        compare.add(Txt::new().text(name).font_size(38).fill(ivory()).x(cx).y(245.0));
+    }
+    compare.add(Txt::new().text("Each axis normalized separately; not equal world scales.").font_size(30).fill(stone()).x(430.0).y(335.0));
+    compare.opacity().to(1.0,0.7).await;wait_for(6.8).await;
 }
 #[oxframe::scene]
 async fn conclusion(view:View) {
     header(&view,"06 / CONVERGENCE","Account for every scale");
-    let level=Signal::new(2.0);plot(&view,Curve::Quadratic,&level);
+    let level=Signal::new(5.0);plot(&view,Curve::Quadratic,&level);
     view.add(Math::new("0 <= E_k <= (f(1)-f(0))/2^k").size(72.0).color(ivory()).x(430.0).y(-245.0));
     label(&view,"The total gap is bounded.",430.0,-125.0,45,stone());
     counters(&view,Curve::Quadratic,&level,430.0,30.0);
     let limit=view.add(Math::new("lim_(k -> infinity) E_k = 0").size(76.0).color(bronze()).x(430.0).y(260.0).opacity(0.0));
-    for k in 3..=6 {level.to(k as f64,0.7).await;wait_for(1.4).await;}
+    wait_for(2.1).await;level.to(6.0,0.7).await;wait_for(5.6).await;
     limit.opacity().to(1.0,0.6).await;wait_for(2.0).await;
     let result=view.add(Group::new().opacity(0.0));
-    result.add(Rect::new().width(2560.0).height(1440.0).fill(color!("#121417")));
+    result.add(Rect::new().width(2460.0).height(1340.0).fill(color!("#121417")));
     result.add(Math::new("L_n = 1/3 - 1/(2n) + 1/(6n^2)").size(100.0).color(stone()).y(-260.0));
     result.add(Math::new("integral_0^1 x^2 dif x = 1/3").size(145.0).color(bronze()).y(0.0));
     result.add(Txt::new().text("The integral is the limit of all recovered area.").font_size(58).fill(ivory()).y(260.0));
