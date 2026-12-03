@@ -96,3 +96,7 @@ Owner approved the delivered Proof & Form branding and intro, and asked to close
 ## Episode 0006 — recursive Riemann residuals (planning, 2026-12-02)
 
 Owner proposed recursively zooming into each Riemann-sum error region and repeating the integration procedure indefinitely. Planning interpretation: incremental dyadic left-sum refinement for nondecreasing functions, exact residual recurrence, linear self-similarity demonstration then curved quadratic main case; all branches refine, zoom visits representative descendants, limit proof avoids pretending finite termination is exact. [Episode plan](../episodes/0006-recursive-riemann/README.md), separate exposition, shot plan and exact reference data recorded. Proposed 86.87 s silent text-led 1440p60, existing Proof & Form style and pinned engine. No implementation or publication authorized yet; owner confirmation of plan / Continue starts bounded production. Previous branding campaign closed.
+
+## P01 — production authorized; model implementation
+
+Owner approved P00 and authorized P01–P04. Exact integer geometry implemented in src/recursive_riemann.rs, with 1/64 horizontal, 1/4096 vertical and 1/(6·64³) area units. Tests cover both reference tables, every split, partition coverage, area conservation, bound, monotone recovery, pairwise rectangle interior disjointness and linear child scale. Standalone pinned Rust test workflow added; no new dependencies or lock changes. Test execution pending. P02 animation remains next after verification; do not claim rendered video.

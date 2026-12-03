@@ -17,10 +17,14 @@ Interpretation proposed for approval: preserve the already recovered area; treat
 
 ## Production acceptance / handoff
 
-P00 — Plan and exact mathematics recorded; owner confirmation of interpretation and production authorization pending.
+P00 — Plan and exact mathematics recorded; owner confirmed interpretation and authorized production.
 P01 — Implement pure Rust residual/refinement model and tests against exact rational identities and reference table. Test child residual partition, rectangle containment, unique interval coverage, monotonic area increase and area conservation; distinguish coordinates from display camera.
 P02 — Implement storyboard in a dedicated src/bin/example-0006.rs; bounded camera zoom and dynamic overlays, branch overview, labels and formula reveal. At most 64 live residuals; finite rendering is illustration of infinite recursion. Use exact dyadic geometry; do not interpolate between incompatible area states.
 P03 — Dedicated CI, locked Nix build, model tests, native render, H.264/yuv420p/faststart delivery, ffprobe, full decode, layout checks, storyboard and artifact upload. Preserve prior episodes and lockfiles. If an automated check cannot certify geometry or motion, verify separately rather than ignoring it.
 P04 — Inspect actual rendered sequence, sample each recursive level, confirm zoom targets and true scaling, legibility and math values. Record exact commit/run/artifact and limitations. Deliver playable file and ask for one owner visual QA pass. No publication.
 
-Stop at P00 until owner authorizes production (e.g. Continue). This plan does not itself approve or implement the renderer. After approval, P01–P04 are the bounded campaign. No need to invent additional shots or episodes.
+Owner authorized P01–P04; proceed within this bounded campaign. No need to invent additional shots or episodes.
+
+## P01 — production authorized; model implementation
+
+Owner approved P00 and authorized P01–P04. Exact integer geometry implemented in src/recursive_riemann.rs, with 1/64 horizontal, 1/4096 vertical and 1/(6·64³) area units. Tests cover both reference tables, every split, partition coverage, area conservation, bound, monotone recovery, pairwise rectangle interior disjointness and linear child scale. Standalone pinned Rust test workflow added; no new dependencies or lock changes. Test execution pending. P02 animation remains next after verification; do not claim rendered video.
