@@ -1,0 +1,74 @@
+name: Proof & Form opening and closing
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/bin/proof-form-intro.rs'
+      - 'src/bin/proof-form-ident.rs'
+      - 'branding/ident/render-intro.sh'
+      - 'branding/ident/render.sh'
+      - '.github/workflows/proof-form-motion-pair.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'flake.nix'
+      - 'flake.lock'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-oxframe-0.24.3-${{ hashFiles('Cargo.toml', 'Cargo.lock', 'flake.nix', 'flake.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-oxframe-0.24.3-
+      - name: Build both locked idents
+        run: nix develop --no-update-lock-file -c cargo build --locked --release --bin proof-form-intro --bin proof-form-ident
+      - name: Render opening and original closing
+        run: |
+          mkdir -p out/motion
+          nix develop --no-update-lock-file -c bash branding/ident/render-intro.sh render --out out/intro-raw.mp4
+          nix develop --no-update-lock-file -c bash branding/ident/render.sh render --out out/outro-raw.mp4
+          for kind in intro outro; do
+            nix develop --no-update-lock-file -c ffmpeg -v error -y -i "out/$kind-raw.mp4" -map 0:v:0 -c:v libx264 -crf 19 -preset medium -pix_fmt yuv420p -movflags +faststart -an "out/motion/proof-form-$kind.mp4"
+            nix develop --no-update-lock-file -c ffmpeg -v error -xerror -i "out/motion/proof-form-$kind.mp4" -f null -
+            nix develop --no-update-lock-file -c ffprobe -v error -show_streams -show_format "out/motion/proof-form-$kind.mp4" > "out/motion/$kind-probe.txt"
+            nix develop --no-update-lock-file -c ffmpeg -v error -y -i "out/motion/proof-form-$kind.mp4" -vf 'fps=4,scale=480:-2,tile=4x3:padding=4:margin=4' -frames:v 1 "out/motion/$kind-storyboard.png"
+          done
+      - name: Upload reusable videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-form-motion-pair
+          path: out/motion/
+          if-no-files-found: error
+      - name: Check opening
+        run: |
+          nix develop --no-update-lock-file -c bash branding/ident/render-intro.sh check
+          mv out/check out/intro-check
+      - name: Check original closing
+        if: always()
+        run: |
+          nix develop --no-update-lock-file -c bash branding/ident/render.sh check
+          mv out/check out/outro-check
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-form-motion-diagnostics
+          path: |
+            out/intro-check/
+            out/outro-check/
+            out/check/
+          if-no-files-found: warn
