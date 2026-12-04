@@ -74,7 +74,7 @@ fn sting(path:&str,frames:u32) {
     w.write_all(b"data").unwrap();w.write_all(&data.to_le_bytes()).unwrap();
     // Original five-note warm-key signature: a growing Cmaj9 sonority.
     // No samples, recordings, noise or borrowed music.
-    let notes=[(48,0.12,0.065,-0.15),(60,0.37,0.062,-0.32),(64,0.65,0.052,0.18),(67,1.02,0.049,-0.08),(74,1.45,0.038,0.32)];
+    let notes:[(i32,f64,f64,f64);5]=[(48,0.12,0.065,-0.15),(60,0.37,0.062,-0.32),(64,0.65,0.052,0.18),(67,1.02,0.049,-0.08),(74,1.45,0.038,0.32)];
     for i in 0..n {
         let t=i as f64/48000.0;
         let end=((duration-t)/0.65).clamp(0.0,1.0);
