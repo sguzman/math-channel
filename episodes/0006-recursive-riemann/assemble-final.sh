@@ -13,7 +13,7 @@ for k in intro body; do
   f="$i"; [[ "$k" == intro ]] || f="$b"
   ffmpeg -v error -y -i "$f" -map 0:v:0 -c copy -an "$d/$k.mp4"
 done
-printf "ffconcat version 1.0\nfile intro.mp4\nfile body.mp4\n" > "$d/picture.ffconcat"
+printf "ffconcat version 1.0\nfile intro.mp4\nduration 3.616667\nfile body.mp4\n" > "$d/picture.ffconcat"
 ffmpeg -v error -y -f concat -safe 1 -i "$d/picture.ffconcat" -map 0:v:0 -c copy "$d/picture.mp4"
 # Decode each approved AAC stream once, trim/pad to its exact picture length,
 # concatenate PCM and encode a single continuous AAC stream. No gain changes.
