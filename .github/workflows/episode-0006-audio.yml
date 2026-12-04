@@ -1,0 +1,38 @@
+name: Inside the Error soundtrack
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'episodes/0006-recursive-riemann/score.rs'
+      - 'episodes/0006-recursive-riemann/render-audio.sh'
+      - '.github/workflows/episode-0006-audio.yml'
+      - 'flake.nix'
+      - 'flake.lock'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Generate and measure original scores
+        run: nix develop --no-update-lock-file -c bash episodes/0006-recursive-riemann/render-audio.sh
+      - name: Upload listening sketches
+        uses: actions/upload-artifact@v4
+        with:
+          name: inside-the-error-audio-preview
+          path: out/episode-0006-audio/*-preview.mp3
+          if-no-files-found: error
+      - name: Upload masters and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inside-the-error-audio-master
+          path: out/episode-0006-audio/
+          if-no-files-found: warn
