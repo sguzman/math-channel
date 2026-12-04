@@ -20,3 +20,10 @@ for pair in 'avatar-800 800x800' 'banner-2560x1440 2560x1440' 'banner-mobile-pre
 done
 test "$(stat -c %s out/branding/banner-2560x1440.png)" -lt 6000000
 test "$(stat -c %s out/branding/avatar-800.png)" -lt 15000000
+actual="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,pix_fmt -of csv=p=0 out/branding/proof-form-watermark.png)"
+[[ "$actual" == "150,150,rgba" ]] || { echo "Unexpected watermark format: $actual" >&2; exit 1; }
+test "$(stat -c %s out/branding/proof-form-watermark.png)" -lt 1000000
+rsvg-convert episodes/0006-recursive-riemann/thumbnail.svg -o out/branding/inside-the-error-thumbnail.png
+actual="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 out/branding/inside-the-error-thumbnail.png)"
+[[ "$actual" == "1280x720" ]]
+test "$(stat -c %s out/branding/inside-the-error-thumbnail.png)" -lt 2000000
