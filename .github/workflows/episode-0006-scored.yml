@@ -1,0 +1,48 @@
+name: Inside the Error scored master
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'episodes/0006-recursive-riemann/mux-audio.sh'
+      - '.github/workflows/episode-0006-scored.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  mux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Retrieve pinned approved inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out/scored-input
+          gh api repos/${{ github.repository }}/actions/artifacts/15738121983/zip > out/scored-input/video.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/15867203288/zip > out/scored-input/audio.zip
+          cd out/scored-input
+          echo '4074281352f78259d542962375f7225571d7a28618a8bf73a89b9160e78ad487  video.zip' | sha256sum -c -
+          echo '65831d6a5573d877e386db8c4384519999f9b26efd1ba7ce0dae43853ca132a9  audio.zip' | sha256sum -c -
+          unzip -j video.zip example-0006-final.mp4
+          unzip -j audio.zip inside-the-error-master.wav
+      - name: Mux and verify unchanged picture
+        run: nix develop --no-update-lock-file -c bash episodes/0006-recursive-riemann/mux-audio.sh out/scored-input/example-0006-final.mp4 out/scored-input/inside-the-error-master.wav out/scored
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inside-the-error-scored
+          path: out/scored/inside-the-error-scored.mp4
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inside-the-error-scored-verification
+          path: |
+            out/scored/*.packets
+            out/scored/*.frames
+            out/scored/*.txt
