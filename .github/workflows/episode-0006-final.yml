@@ -1,0 +1,48 @@
+name: Inside the Error final assembly
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'episodes/0006-recursive-riemann/assemble-final.sh'
+      - '.github/workflows/episode-0006-final.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Fetch and authenticate approved masters
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out/final-input
+          cd out/final-input
+          gh api repos/${{ github.repository }}/actions/artifacts/15875834181/zip > opening.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/15869178592/zip > body.zip
+          echo '3abb9ba8945ab68feb725429ddddf0100e5773b2699b44e21637bb0a6f8a5807  opening.zip' | sha256sum -c -
+          echo '26a15ecff54bde0c50dab95b4e0d0e1b35e41c87d9b055c7bc11b8039a9af442  body.zip' | sha256sum -c -
+          unzip -j opening.zip proof-form-opening.mp4
+          unzip -j body.zip inside-the-error-scored.mp4
+      - name: Assemble and verify final master
+        run: nix develop --no-update-lock-file -c bash episodes/0006-recursive-riemann/assemble-final.sh out/final-input/proof-form-opening.mp4 out/final-input/inside-the-error-scored.mp4 out/final
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inside-the-error-final
+          path: out/final/inside-the-error-final.mp4
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inside-the-error-final-verification
+          path: |
+            out/final/*.frames
+            out/final/*.txt
+            out/final/join-preview.mp4
