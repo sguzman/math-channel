@@ -6,7 +6,7 @@ A design-conscious mathematics channel and public production repository for rigo
 
 ## Status
 
-Oxframe is the first engine under evaluation, not an irreversible commitment. No episode has been published from this repository yet. See [project state](docs/STATE.md) and the [engine trial](docs/ENGINE-TRIAL.md).
+Oxframe is the first engine under evaluation, not an irreversible commitment. The first public YouTube premiere was launched on 2026-12-04. See the [YouTube release registry](docs/RELEASES.md) for released videos versus repository-only prototypes. See [project state](docs/STATE.md) and the [engine trial](docs/ENGINE-TRIAL.md).
 
 ## Development
 
@@ -59,4 +59,4 @@ Original source and creative materials explicitly included in this repository ar
 
 ## Channel presentation
 
-See the [launch handoff](branding/LAUNCH-HANDOFF.md) for brand assets, ident and verification status. Existing examples are historical prototypes.
+See the [launch handoff](branding/LAUNCH-HANDOFF.md) for brand assets, ident and verification status. Examples 0001–0005 are historical prototypes, not known YouTube releases. Episode 0006 is the first public premiere; see the [release registry](docs/RELEASES.md).
