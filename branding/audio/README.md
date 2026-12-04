@@ -1,0 +1,48 @@
+# Proof & Form — sonic identity / proposed standard v0.1
+
+Status: draft for owner review and listening trials, 2026-12-04. Companion to the approved visual brand; not a rebrand. Owner has accepted visuals, thumbnail and existing motion idents, but considers silence too raw and requested warm lo-fi/ambient sound and reusable audio guidelines. Do not change any approved frames. Audio approval is a new gate before first release.
+
+## Editorial intent
+
+A thoughtful, human-feeling space for mathematical inquiry: warm, curious, spacious, quietly purposeful. The score supports concentration rather than demands attention. Same principle as animation: purposeful development, not constant activity. Aim for ambient music with lo-fi warmth, not deliberately low-quality recording. Avoid sinister drones, triumphal trailer music, stock corporate optimism, bombastic orchestration, novelty math beeps, vocals, relentless beat and conspicuous vinyl crackle. Silence may be a deliberate brief expressive choice, not the default bed.
+
+## Palette
+
+- Foundation: soft felt-piano-like tones, mellow electric keys, filtered additive/subtractive pads, gentle stereo air. Rounded attacks, slow releases, warm low mids, no dominant sub-bass.
+- Accent: sparse plucked or bell-like overtones, subtle harmonic swells at genuine conceptual transitions. Never require a sound to understand a proof.
+- Rhythm: optional soft brushed percussion or quiet pulse, approximately 60–80 BPM if metrically organized. Beatless allowed and preferred for dense proofs. No mandatory beat grid for editing.
+- Harmony: open fifths, sixths, suspended/add-tone chords, restrained sevenths/ninths, slowly shifting voicings. No repetitive dramatic tension/release every few seconds. Major/minor not mandated; avoid gloomy or saccharine default.
+- Texture: modest saturation, smooth high-frequency rolloff or very low filtered noise if useful. No audible hiss by default. Stereo width with mono-compatible fundamentals. Do not imitate a named artist or existing track.
+- Phrase structure: long breathing phrases (roughly 8–20 seconds), limited motif of 2–5 notes, sparse variations. Enough evolution to avoid obvious mechanical loop. Quiet ending resolves or decays naturally.
+
+## Episode-dependent profiles
+
+A / Quiet inquiry: beatless ambient, soft keys, evolving pad. Dense equations, proofs, contemplative openings; default first audition.
+B / Gentle momentum: warm keys with subdued pulse, sparse brushed rhythm, slow chord changes. Animated construction, experimentation, exploration.
+C / Spacious discovery: airy sustained tones and occasional soft melodic notes; mild harmonic lift as a genuine insight appears. Geometric or visual exploration.
+
+These are candidates, not fixed prescriptions or approved tracks. A single episode may combine roles without abrupt stylistic cuts. Favor a recognizable family of timbres over repeating the same track in every video.
+
+## Audio dramaturgy
+
+Opening: establish atmosphere promptly; 0.4–1.5 s soft fade rather than long silence. During reasoning: stable low-density bed, preserve room for reading and narration. Motion/zoom: use a modest harmonic or textural evolution across several moves, not a sound on every rectangle. Insight: mild musical lift or harmonic resolution, not a loud impact. Ending: naturally carry score through the approved visual outro and decay; no compulsory extra intro. Reusable sonic logo is optional later, separate from existing silent ident masters; not part of current scope.
+
+## Proposed production targets (house choices, not platform requirements)
+
+- Keep original 48 kHz stereo PCM master and music stem(s), preferably 24-bit WAV, plus per-episode cue and provenance record. Export listening previews as convenient AAC/MP3; publish AAC-LC stereo 48 kHz, 192–256 kb/s with existing H.264 MP4.
+- Text-led/no narration: first mix aim around -22 LUFS integrated, audition alternatives around -24 and -20 LUFS; ceiling -2 dBTP. Quiet but readily audible on phone at normal level. Do not aggressively compress or chase a platform normalization number; measure the actual encoded delivery.
+- Narrated future episodes: prioritize intelligibility; target voice-led integrated mix about -16 LUFS, music initially ~15–22 dB below dialogue in overlapping passages (adjust by listening; not a rigid LUFS subtraction). Smooth gain automation, no pumping, no masking consonants.
+- Verify actual duration, stereo/mono, peak and integrated loudness with FFmpeg ebur128/loudnorm measurement; full decode; no clipping, dropouts, unintended silent sections, abrupt loop seams or cut reverb. Listen at quiet and normal volumes, on speakers/headphones, with picture. Human listening is mandatory: metrics cannot determine taste or fatigue.
+- Preserve the approved video stream using stream-copy mux (-c:v copy); check video packet payload hashes/order and decoded frame hashes against source, dimensions/frame count/fps and duration; audio start/end aligned to video (within one frame for presentation after codec delay handling). Pad/trim sound explicitly to exact content duration, preserve original image timeline. Keep original silent master separate; label new mix candidate until accepted. No changes to intro/outro visuals or thumbnail.
+- Original procedural composition preferred for this initial campaign (Rust/FFmpeg within pinned Nix); exact source, parameters, deterministic seed, cue sheet and rights provenance in Git. No borrowed samples, tracks or unverified external licenses. If later using licensed assets, record composition and recording rights, license version, attribution and evidence of permitted YouTube use/monetization; no promise of Content ID immunity. Rendered audio/video remain generated artifacts, not committed binaries. Avoid building a general-purpose DAW or new renderer.
+
+## First episode audition / bounded campaign
+
+Inside the Error: approved R2 silent source run 47133481818, artifact 15738121983, 4573 frames at 60 fps (~76.217 s). Do not rerender, add an intro or modify visuals. Earlier Gaussian Integral package.sh is a useful technical precedent for procedural sine bed and stream-copy mux, not the approved sonic identity; previous bed was extremely sparse and quiet, listening approval not established.
+
+S00: draft sonic standard, owner feedback/approval of direction.
+S01: make three matched 20–30 s original listening sketches (A/B/C), same approximate loudness and same visual excerpt or time span; provide audio previews and a brief comparison. Do not confuse loudness preference with arrangement preference. Check source/provenance and measured audio. Use one bounded audition round.
+S02: owner selects or combines preferred qualities; produce one full-length score for approved video, cue-aware (read actual approved timing; derive from source/frames, not guessed scene timestamps). Warm low-density opening, gradual texture evolution through repeated zooms, gentle resolution with existing outro. Save composition and reproducible mix recipe.
+S03: verify final audio/video, compare video identity to approved master, provide full mixed MP4 and silent master reference; owner listening/playback QA. On acceptance, record standard revision and approved audio settings; update publication package pointer. Public release remains a separate owner decision.
+
+Acceptance: music is audible but not intrusive; supports sustained attention, no annoying loop or beat, natural continuity, coherent with brand, no visual change, no unresolved rights/technical issues. Do not invent owner listening approval or claim acoustic inspection from numerical checks. Stop once approved. No broad music library campaign unless requested.
